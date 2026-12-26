@@ -14,10 +14,7 @@ const {pathToFileURL}=require('node:url')
  const save=async ()=>{assert.deepEqual(await p.locator('dialog input:invalid,dialog select:invalid').evaluateAll(els=>els.map(el=>el.name)),[]);await p.locator('dialog button[type=submit]').click();if(await p.locator('.errorBox').isVisible())throw Error(await p.locator('.errorBox').textContent())}
  const snap=async title=>{if(process.env.SNAP){
    await p.screenshot({path:'test-results/'+title+'.png',fullPage:true})
-   if(process.env.DEMO_REVIEW&&['desktop','home390'].includes(title)){
-    const frame=await p.screenshot({type:'jpeg',quality:70})
-    console.log('SAMPLE_'+title+'='+frame.toString('base64')+'::END')
-   }
+
   }}
  const close=async()=>{if(await p.locator('dialog').isVisible())await click('dismiss')}
  const go=async k=>{await p.goto(p.url().split('#')[0]+'#'+k);await p.locator('.nav.selected[data-do="go:'+k.split('/')[0]+'"]').first().waitFor({state:'attached'})}
@@ -37,6 +34,9 @@ const {pathToFileURL}=require('node:url')
  await click('newquote:C-1009');await fill('title','Test project');await fill('item','โครงสร้าง');await fill('price',1000);await click('addLine')
  await p.locator('[name=item]').last().fill('ทาสี');await p.locator('[name=price]').last().fill('500')
  await snap('quote');await save()
+ await click('print')
+ assert.ok((await p.locator('#paper').textContent()).includes('1,500.00'))
+ assert.ok((await p.pdf({format:'A4'})).length>2000)
  await click('submit:QT-1009');await save();await go('inbox');await click('doc:QT-1009');await click('review:QT-1009');await save()
  await go('quotes');await click('doc:QT-1009');await click('convert:QT-1009');await fill('owner','หัวหน้า');await fill('location','กรุงเทพ');await p.locator('dialog input[type=checkbox]').check();await save()
  await p.locator('[data-do="plan:PJ-1007"]').waitFor()

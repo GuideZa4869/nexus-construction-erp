@@ -20,12 +20,13 @@ jobs:
       - run: node build.js && git diff --exit-code -- dist/index.html
       - run: npm test
       - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - run: node test/team.js
       - run: node test/live.js
+        if: github.event_name == 'push'
       - run: node test/browser.js
         if: always()
         env:
           SNAP: '1'
-          DEMO_REVIEW: '1'
       - if: always()
         uses: actions/upload-artifact@v7
         with:
