@@ -11,7 +11,7 @@ const {pathToFileURL}=require('node:url')
  await p.goto(process.env.TEST_URL||pathToFileURL(path.resolve('dist/index.html')).href)
  const click=async k=>p.locator('[data-do="'+k+'"]:visible').last().click()
  const fill=async (k,value)=>p.locator('dialog [name="'+k+'"]').first().fill(String(value))
- const save=async ()=>{await p.locator('dialog button[type=submit]').click();if(await p.locator('.errorBox').isVisible())throw Error(await p.locator('.errorBox').textContent())}
+ const save=async ()=>{assert.deepEqual(await p.locator('dialog input:invalid,dialog select:invalid').evaluateAll(els=>els.map(el=>el.name)),[]);await p.locator('dialog button[type=submit]').click();if(await p.locator('.errorBox').isVisible())throw Error(await p.locator('.errorBox').textContent())}
  const snap=async title=>{if(process.env.SNAP){
    await p.screenshot({path:'test-results/'+title+'.png',fullPage:true})
    if(process.env.DEMO_REVIEW&&['desktop','home390'].includes(title)){
@@ -22,7 +22,7 @@ const {pathToFileURL}=require('node:url')
  const close=async()=>{if(await p.locator('dialog').isVisible())await click('dismiss')}
  const go=async k=>{await p.goto(p.url().split('#')[0]+'#'+k);await p.locator('.nav.selected[data-do="go:'+k.split('/')[0]+'"]').first().waitFor({state:'attached'})}
  await p.locator('.hero').waitFor()
- await snap('desktop')
+ await p.evaluate(()=>document.fonts.ready);await snap('desktop')
  for(const width of [1265,1024,768,390,360]){
   await p.setViewportSize({width,height:840})
   if(width===390||width===1265)await snap('home'+width)
@@ -42,7 +42,7 @@ const {pathToFileURL}=require('node:url')
  await p.locator('[data-do="plan:PJ-1007"]').waitFor()
  await click('plan:PJ-1007');await fill('title','สร้างอาคาร');await fill('progress',100);await save()
  await click('quick');await click('diary');await fill('title','เสร็จงาน');await fill('progress',100);await save()
- await click('quick');await click('pr');await fill('title','เหล็ก');await fill('vendor','ผู้ขาย');await fill('qty',10);await fill('price',55);await save()
+ await click('quick');await click('pr');await fill('title','เหล็ก');await fill('vendor','ผู้ขาย');await fill('qty',10);await fill('unit','เส้น');await fill('price',55);await save()
  await click('approve:PR-1004');await save()
  await click('tab:orders');await click('receive:PR-1004');await save();await click('issue:PR-1004');await fill('qty',10);await fill('owner','Test');await save()
  await click('tab:fin');await click('pay:AP-1024');await save();await close()

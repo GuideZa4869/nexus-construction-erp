@@ -61,7 +61,7 @@ function queue(short=false){
 }
 function shell(){
  const total=inbox().length
- const nav=k=>`<button data-do="go:${k}" title="${pages[k][0]}" class="nav ${k===page?'selected':''}">${icon(pages[k][1])}<span>${pages[k][0]}</span>${k==='inbox'&&total?`<em>${total}</em>`:''}</button>`
+ const nav=k=>`<button data-do="go:${k}" title="${pages[k][0]}" class="nav ${k===page?'selected':''}">${icon(pages[k][1])}<span>${k==='orders'?'<span class="wideName">จัดซื้อและวัสดุ</span><span class="brief">จัดซื้อ</span>':k==='finance'?'<span class="wideName">บัญชีรับ–จ่าย</span><span class="brief">บัญชี</span>':pages[k][0]}</span>${k==='inbox'&&total?`<em>${total}</em>`:''}</button>`
  $('#app').innerHTML=`<div class="frame ${compact?'compact':''}"><div class="veil" data-do="menu"></div>
  <aside>${brand}<nav>${menu.map(([label,...keys])=>`<div class="group">${label}</div>${keys.filter(sees).map(nav).join('')}`).join('')}</nav>
  <div class="below">${btn(online?'คู่มือใช้งาน':'สาธิตการทำงาน','tour:0','CirclePlay','guide')}<small>${online?'พื้นที่ทำงานของทีม':'เดโม · บันทึกในเบราว์เซอร์'}</small></div></aside>
@@ -89,13 +89,13 @@ function chart(){
  return panel('กระแสเงินสด',body,select('range',[['3','3 เดือนล่าสุด'],['6','6 เดือนล่าสุด'],['12','12 เดือนล่าสุด']],range),'chart months'+range)
 }
 function projectTable(ps){
- return table(['โครงการ','ผู้ดูแล','มูลค่าสัญญา','ความคืบหน้า','กำหนดส่ง','สถานะ',''],ps.map(p=>[siteName(p),esc(p.owner.split(' ')[0]),money(p.amount),bar(p.progress),dt(p.end),badge(p),ib('ดูโครงการ','project:'+p.id,'ChevronRight')]),'ยังไม่มีโครงการที่ตรงกัน')
+ return '<div class="projectGrid">'+table(['โครงการ','ผู้ดูแล','มูลค่าสัญญา','ความคืบหน้า','กำหนดส่ง','สถานะ',''],ps.map(p=>[siteName(p),esc(p.owner.split(' ')[0]),money(p.amount),bar(p.progress),dt(p.end),badge(p),ib('ดูโครงการ','project:'+p.id,'ChevronRight')]),'ยังไม่มีโครงการที่ตรงกัน')+'</div>'
 }
 function overview(){
  const ps=jobs(),ts=ps.map(p=>totals(d,p.id)),total=sum(ps),done=sum(ps,p=>p.amount*p.progress)
  const hero=`<section class="hero">${city()}<div class="heroText"><div class="suptitle">${icon('Layers3',17)} ${scope?esc(proj(scope).title):'มูลค่าสัญญารวม'}</div>
  <div class="heroAmt" data-sum="${total}">${money(total)}</div>
- <div class="metrics"><div>โครงการที่ดำเนินงาน<b>${ps.filter(p=>!p.closed).length} <small>โครงการ</small></b></div><div>ต้นทุนสะสม<b>${money(sum(ts,t=>t.cost))}</b></div><div>ยอดค้างรับ<b>${money(sum(ts,t=>t.ar))}</b></div></div></div></section>`
+ <div class="metrics"><div><span class="wideName">โครงการที่ดำเนินงาน</span><span class="brief">กำลังทำ</span><b>${ps.filter(p=>!p.closed).length} <small>โครงการ</small></b></div><div>ต้นทุนสะสม<b>${money(sum(ts,t=>t.cost))}</b></div><div>ยอดค้างรับ<b>${money(sum(ts,t=>t.ar))}</b></div></div></div></section>`
  return hero+`<div class="split">${chart()}${queue(true)}</div>`+panel('สถานะโครงการ',projectTable(ps.slice(0,5)),btn('ดูโครงการทั้งหมด','go:projects','','link'))
 }
 const matches=(...vals)=>vals.join(' ').toLowerCase().includes(search.trim().toLowerCase())
