@@ -8,7 +8,7 @@ const {pathToFileURL}=require('node:url')
  const p=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'})
  p.setDefaultTimeout(3000)
  p.on('pageerror',e=>{err.push(e.message);console.error(e)})
- await p.goto(pathToFileURL(path.resolve('dist/index.html')).href)
+ await p.goto(process.env.TEST_URL||pathToFileURL(path.resolve('dist/index.html')).href)
  const click=async k=>p.locator('[data-do="'+k+'"]:visible').last().click()
  const fill=async (k,value)=>p.locator('dialog [name="'+k+'"]').first().fill(String(value))
  const save=async ()=>{await p.locator('dialog button[type=submit]').click();if(await p.locator('.errorBox').isVisible())throw Error(await p.locator('.errorBox').textContent())}
