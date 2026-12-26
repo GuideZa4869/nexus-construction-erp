@@ -1,0 +1,7 @@
+const fs=require('node:fs')
+const read=path=>fs.readFileSync('src/'+path,'utf8')
+const js=['icons','domain','art','app','forms'].map(n=>read(n+'.js')).join('\n')
+const html=read('index.html').replace('/*CSS*/',()=>read('app.css')).replace('/*APP*/',()=>js)
+fs.mkdirSync('dist',{recursive:true})
+fs.writeFileSync('dist/index.html',html)
+console.log('Built',Buffer.byteLength(html),'bytes')

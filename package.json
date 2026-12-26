@@ -1,0 +1,14 @@
+{
+  "name": "nexus-construction-erp",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "start": "node server.js",
+    "test": "node test/domain.js && node test/server.js",
+    "test:browser": "node test/browser.js"
+  }
+}
