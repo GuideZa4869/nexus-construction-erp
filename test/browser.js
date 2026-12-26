@@ -3,7 +3,7 @@ const path=require('node:path'),assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
 ;(async()=>{
  const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
- const err=[]
+ const err=[],overflow=[]
  try{
  const p=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'})
  p.setDefaultTimeout(3000)
@@ -12,7 +12,13 @@ const {pathToFileURL}=require('node:url')
  const click=async k=>p.locator('[data-do="'+k+'"]:visible').last().click()
  const fill=async (k,value)=>p.locator('dialog [name="'+k+'"]').first().fill(String(value))
  const save=async ()=>{await p.locator('dialog button[type=submit]').click();if(await p.locator('.errorBox').isVisible())throw Error(await p.locator('.errorBox').textContent())}
- const snap=async title=>{if(process.env.SNAP)await p.screenshot({path:'test-results/'+title+'.png',fullPage:true})}
+ const snap=async title=>{if(process.env.SNAP){
+   await p.screenshot({path:'test-results/'+title+'.png',fullPage:true})
+   if(process.env.DEMO_REVIEW&&['desktop','home390'].includes(title)){
+    const frame=await p.screenshot({type:'jpeg',quality:70})
+    console.log('SAMPLE_'+title+'='+frame.toString('base64')+'::END')
+   }
+  }}
  const close=async()=>{if(await p.locator('dialog').isVisible())await click('dismiss')}
  const go=async k=>{await p.goto(p.url().split('#')[0]+'#'+k);await p.locator('.nav.selected[data-do="go:'+k.split('/')[0]+'"]').first().waitFor({state:'attached'})}
  await p.locator('.hero').waitFor()
@@ -22,10 +28,11 @@ const {pathToFileURL}=require('node:url')
   if(width===390||width===1265)await snap('home'+width)
   for(const k of ['projects','projects/PJ-1001','clients','quotes','inbox','orders','diary','plan','finance','reports','users','history','settings','overview']){
    await go(k)
-   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,k+' overflow at '+width)
+   const w=await p.evaluate(()=>document.documentElement.scrollWidth)
+   if(w>width)overflow.push([width,k,w,await p.evaluate(()=>Array.from(document.querySelectorAll('header,header>*,main,main>*,.dock,footer')).filter(el=>el.getBoundingClientRect().right>innerWidth+1).map(el=>el.className||el.tagName))])
   }
  }
- await p.setViewportSize({width:1440,height:970})
+ console.log('Viewport results',JSON.stringify(overflow));await p.setViewportSize({width:1440,height:970})
  await click('quick');await click('client');await fill('name','ทดสอบโครงการ');await save()
  await click('newquote:C-1009');await fill('title','Test project');await fill('item','โครงสร้าง');await fill('price',1000);await click('addLine')
  await p.locator('[name=item]').last().fill('ทาสี');await p.locator('[name=price]').last().fill('500')
@@ -52,7 +59,7 @@ const {pathToFileURL}=require('node:url')
  await click('quick');await click('pr');await snap('mobile-pr');await close()
  await p.locator('.dock [data-do="menu"]').click();await p.locator('aside [data-do="go:orders"]').click()
  await click('tab:stock');await snap('stock')
- assert.deepEqual(err,[])
+ assert.deepEqual(err,[]);assert.deepEqual(overflow,[])
  console.log('Browser workflows and viewport checks PASS')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
